@@ -1,171 +1,197 @@
-<div align="center">
-
-# Towards Visual Query Segmentation in the Wild
-
-**NeurIPS 2026**
-
-[![Paper](https://img.shields.io/badge/arXiv-2603.08898-b31b1b.svg)](https://arxiv.org/pdf/2603.08898)
+[![arXiv](https://img.shields.io/badge/arXiv-2603.08898-b31b1b.svg?logo=arXiv)](https://arxiv.org/pdf/2603.08898)
 [![Dataset](https://img.shields.io/badge/🤗%20Dataset-VQS--4K-yellow.svg)](https://huggingface.co/datasets/bf0820/VQS-4K)
 [![Model](https://img.shields.io/badge/🤗%20Model-VQ--SAM-yellow.svg)](https://huggingface.co/bf0820/VQ-SAM)
 [![License](https://img.shields.io/badge/Code-Apache%202.0-blue.svg)](LICENSE)
 
-Bing Fan\*, Minghao Li\*, Hanzhi Zhang\*, Shaohua Dong, Naga Prudhvi Mareedu,<br>
+# Towards Visual Query Segmentation in the Wild
+
+🔮 This repository contains the official dataset and code for our **NeurIPS 2026** paper
+[Towards Visual Query Segmentation in the Wild](https://arxiv.org/pdf/2603.08898), which
+introduces the task of **visual query segmentation (VQS)**, the large-scale benchmark
+**VQS-4K**, and a strong baseline **VQ-SAM**.
+
+Bing Fan\*, Minghao Li\*, Hanzhi Zhang\*, Shaohua Dong, Naga Prudhvi Mareedu,
 Xiaoqiong Liu, Weishi Shi, Yunhe Feng, Yan Huang, Heng Fan†
 
 University of North Texas <br> <sub>\*Equal contribution &nbsp; †Corresponding author</sub>
 
-<img src="assets/teaser.png" width="100%">
+## Illustration of Task
 
-</div>
+💡 ***One image, one mask, every appearance.***
+<br>
+![VQS](assets/teaser.png)
 
-## The task
+**Figure:** Given an untrimmed video and a **visual query** — one image plus a mask of the
+target, taken from **outside** that video — VQS asks a model to segment the object in **every
+frame where it appears**, and nothing where it does not. Unlike video object segmentation, the
+reference never comes from the video itself; unlike visual query localization, the answer is a
+set of masks over all appearances rather than a single box on the last one.
 
-Given an untrimmed video and a **visual query** — one image plus a mask of the target, taken
-from **outside** that video — segment the object in **every frame where it appears**, and
-nothing where it doesn't.
-
-|  | Reference comes from | Returns |
-|---|---|---|
+| Task | Reference comes from | Returns |
+|:----:|:----:|:----:|
 | VOS | the video's own first frame | masks |
 | VQL | an external image | one box, last appearance only |
 | **VQS** | **an external image** | **masks, all appearances** |
 
-**VQS-4K** — 4,111 videos · 1.3M frames · 222 categories · [on Hugging Face](https://huggingface.co/datasets/bf0820/VQS-4K)
-<br>**VQ-SAM** — SAM 2 + spatio-temporal transformer + adaptive memory generation (this repo)
+**VQS-4K** contains 4,111 videos, 1.3M frames and 222 object categories, and is released on
+[Hugging Face](https://huggingface.co/datasets/bf0820/VQS-4K).
 
-## Results on VQS-4K test
+## Framework
 
-| Method | mSTIoU | mSTIoU₅₀ | mSTIoU₇₅ | mTIoU | mTIoU₅₀ | mTIoU₇₅ | Rec | Succ | FPS |
-|---|---|---|---|---|---|---|---|---|---|
-| SAM 2 <sub>ICLR'25</sub> | 12.9 | 10.6 | 5.2 | 13.0 | 8.3 | 4.6 | 26.7 | 26.3 | 22 |
-| SAM 3 <sub>ICLR'26</sub> | 13.3 | 10.9 | 5.4 | 14.1 | 9.5 | 5.2 | 27.7 | 26.6 | 15 |
-| SAM2Long <sub>ICCV'25</sub> | 18.6 | 16.5 | 8.2 | 24.4 | 20.6 | 11.2 | 38.6 | 32.5 | 19 |
-| REN <sub>NeurIPS'25</sub> | 16.8 | 17.7 | 8.9 | 23.6 | 19.8 | 9.5 | 34.8 | 30.5 | 12 |
-| **VQ-SAM (ours)** | **26.0** | **23.8** | **12.7** | **29.6** | **26.8** | **14.4** | **43.6** | **42.1** | 29 |
+![VQ-SAM](assets/framework.png)
 
-<details><summary>All 10 compared methods</summary>
+**Figure:** Architecture of the proposed **VQ-SAM**. Built upon SAM 2, VQ-SAM keeps a query
+memory initialised from the visual query and evolves it over `K` stages through a
+spatio-temporal transformer block (STTB), mixing in target-specific and background-distractor
+cues drawn from the video itself. The full design is described in
+[our paper](https://arxiv.org/pdf/2603.08898).
 
-| Method | mSTIoU | mSTIoU₅₀ | mSTIoU₇₅ | mTIoU | mTIoU₅₀ | mTIoU₇₅ | Rec | Succ | FPS |
-|---|---|---|---|---|---|---|---|---|---|
-| Cutie-b <sub>CVPR'24</sub> | 18.5 | 16.5 | 8.2 | 21.0 | 16.9 | 9.2 | 38.4 | 32.3 | 36 |
-| OASIS <sub>ICCV'25</sub> | 15.8 | 13.6 | 6.7 | 21.3 | 17.4 | 9.5 | 34.3 | 29.4 | 48 |
-| LOMM <sub>ICCV'25</sub> | 12.5 | 10.2 | 5.0 | 12.7 | 7.9 | 4.3 | 26.1 | 25.8 | 10 |
-| SAM 2 <sub>ICLR'25</sub> | 12.9 | 10.6 | 5.2 | 13.0 | 8.3 | 4.6 | 26.7 | 26.3 | 22 |
-| SAM2.1++ <sub>CVPR'25</sub> | 12.5 | 10.2 | 5.1 | 14.6 | 10.0 | 5.5 | 28.8 | 25.8 | 16 |
-| SAM2Long <sub>ICCV'25</sub> | 18.6 | 16.5 | 8.2 | 24.4 | 20.6 | 11.2 | 38.6 | 32.5 | 19 |
-| SAM 3 <sub>ICLR'26</sub> | 13.3 | 10.9 | 5.4 | 14.1 | 9.5 | 5.2 | 27.7 | 26.6 | 15 |
-| VQLoC <sub>NeurIPS'23</sub> | 10.1 | 12.5 | 6.3 | 21.5 | 17.5 | 8.4 | 31.7 | 23.2 | 36 |
-| PRVQL <sub>ICCV'25</sub> | 13.6 | 14.4 | 7.1 | 22.1 | 18.4 | 8.7 | 32.6 | 26.9 | 30 |
-| REN <sub>NeurIPS'25</sub> | 16.8 | 17.7 | 8.9 | 23.6 | 19.8 | 9.5 | 34.8 | 30.5 | 12 |
-| **VQ-SAM (ours)** | **26.0** | **23.8** | **12.7** | **29.6** | **26.8** | **14.4** | **43.6** | **42.1** | 29 |
+![AMG](assets/amg.png)
 
-</details>
+**Figure:** The adaptive memory generation (AMG) module, which weights the target and
+distractor cues per frame instead of applying them uniformly across the video.
 
-## Quick start
+## Implementation
 
-```bash
-# 1. install  (verified: Python 3.10.13, torch 2.5.1+cu124, 4x RTX A6000)
-conda create -y -n vqsam python=3.10.13 && conda activate vqsam
-pip install --index-url https://download.pytorch.org/whl/cu124 \
-    torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1
-pip install -r requirements.txt && pip install -e .
+### Dataset Preparation
 
-# 2. data + weights
-python -c "from huggingface_hub import snapshot_download; \
-  snapshot_download('bf0820/VQS-4K', repo_type='dataset', local_dir='data/VQS-4K')"
+The dataset is expected under `data/`, organised as follows:
+
+```
+data/
+└── VQS-4K/
+    ├── images/                 # --base_video_dir
+    │   └── <sequence_name>/
+    │       ├── 00000.jpg       # the visual query image, NOT part of the video
+    │       ├── 00001.jpg
+    │       └── ...
+    └── masks/                  # --input_mask_dir and the ground truth
+        └── <sequence_name>/
+            ├── 00000.png       # the visual query mask
+            ├── 00003.png       # sparse: a missing file means the object is ABSENT
+            └── ...
+```
+
+VQS-4K is distributed through Hugging Face:
+
+- **VQS-4K**: [images and masks](https://huggingface.co/datasets/bf0820/VQS-4K)
+
+The dataset ships **one tar per sequence**; unpack them in place to rebuild the tree above.
+Note that masks are sparse, so an empty prediction on a frame without a ground-truth mask is
+correct. Frame `00000` is the visual query rather than a video frame, and is excluded from
+all metrics. See the [dataset card](https://huggingface.co/datasets/bf0820/VQS-4K) for
+further details.
+
+The official split is provided in `splits/`: `train_t-IoU.txt` (3,289 sequences) and
+`test_t-IoU.txt` (822 sequences). All results reported in the paper use this split.
+
+### Model Preparation
+
+All weights live in `checkpoints/`. Two are needed, depending on what you want to run:
+
+- **SAM 2.1 initialisation** (for training): `cd checkpoints && ./download_ckpts.sh`
+- **VQ-SAM** (for evaluation): [vqsam_hiera_bplus.pt](https://huggingface.co/bf0820/VQ-SAM)
+
+```shell
 python -c "from huggingface_hub import hf_hub_download; \
   hf_hub_download('bf0820/VQ-SAM', 'vqsam_hiera_bplus.pt', local_dir='checkpoints')"
-
-# 3. inference + evaluation
-python tools/test_video_segmentation.py \
-  --sam2_cfg sam2/configs/sam2.1_training/sam2.1_hiera_b+_DAM_AdaptiveGate_Jan28.yaml \
-  --sam2_checkpoint checkpoints/vqsam_hiera_bplus.pt \
-  --base_video_dir ./data/VQS-4K/images --input_mask_dir ./data/VQS-4K/masks \
-  --video_list_file ./splits/test_t-IoU.txt \
-  --output_mask_dir ./outputs/predictions --num_frames_per_segment 8
-
-bash eval/scripts/run_metrics.sh --gt-folder ./data/VQS-4K/masks \
-  --pred-folder ./outputs/predictions --video-list ./splits/test_t-IoU.txt \
-  --output results.json
 ```
 
-> [!IMPORTANT]
-> Run everything from the repository root. Scripts in `tools/` and `training/` put their own
-> directory on `sys.path`, so with another `sam2` installed the import can silently resolve to
-> it. Check with `python -c "import sam2; print(sam2.__file__)"`; if it points elsewhere,
-> prefix commands with `PYTHONPATH=$(pwd)`.
+### Requirements
 
-The dataset ships **one tar per sequence** — unpack them in place to rebuild the tree.
-Frame `00000` is the query, not part of the video. Masks are sparse: no mask file means the
-object is **absent**, and an empty prediction is correct there. See the
-[dataset card](https://huggingface.co/datasets/bf0820/VQS-4K) for details.
+Verified with Python 3.10.13, torch 2.5.1+cu124 on 4× RTX A6000.
 
-## Train
-
-```bash
-python training/train.py \
-  -c configs/sam2.1_training/sam2.1_hiera_b+_DAM_AdaptiveGate_Jan28.yaml \
-  --use-cluster 0 --num-gpus 4
+```shell
+conda create -y -n vqsam python=3.10.13 && conda activate vqsam
+pip3 install --index-url https://download.pytorch.org/whl/cu124 \
+    torch==2.5.1 torchvision==0.20.1 torchaudio==2.5.1
+pip3 install -r requirements.txt
+pip3 install -e .
 ```
 
-Hydra resolves `-c` inside the `sam2` package, so the path is `configs/...`, not
-`sam2/configs/...`. Data paths live in the config's `dataset:` block and default to
-`./data/VQS-4K`. Outputs go to `sam2_logs/<experiment>/`. Also fetch the SAM 2.1
-initialisation with `cd checkpoints && ./download_ckpts.sh`.
+All commands must be run from the repository root. Scripts in `tools/` and `training/` put
+their own directory on `sys.path`, so with another `sam2` installed the import can silently
+resolve to it. Check with `python -c "import sam2; print(sam2.__file__)"`; if it points
+elsewhere, prefix commands with `PYTHONPATH=$(pwd)`.
 
-<details><summary>Ablation configs</summary>
+### Training
 
-| Config | Ablation |
-|---|---|
-| `sam2.1_hiera_b+_DAM_AdaptiveGate_Jan28.yaml` | **main model** |
-| `..._DAM_AdaptiveGate_DRM2_Jan31.yaml` · `..._DRM3_Jan31.yaml` | distractor memory slots = 2 · 3 |
-| `..._DAM_AdaptiveGate_RAM0_Feb8.yaml` · `..._RAM1_Feb8.yaml` · `..._RAM4_Feb6.yaml` | recent memory slots = 0 · 1 · 4 |
-| `..._DAM_Gate_QualityWeight_Jan15.yaml` | quality-weighted RAM, 8 frames/segment |
-| `..._Jan15_nf12.yaml` · `..._Jan15_nf16.yaml` | 12 · 16 frames per segment |
-
-For `nf16`, set `spatio_temporal_transformer.max_temporal_pos_frames >= scratch.num_frames - 1`
-and enable `memory_attention.use_activation_checkpointing`. The inference segment length must
-match the training clip length. `configs_repro/` holds the fully resolved configs from the
-reported runs.
-
-</details>
-
-## Method
-
-<div align="center"><img src="assets/framework.png" width="92%"></div>
-
-VQ-SAM keeps a query memory from the visual query and evolves it over `K` stages, mixing in
-target-specific and background-distractor cues drawn from the video itself. The adaptive memory
-generation module weights those cues per frame:
-
-<div align="center"><img src="assets/amg.png" width="62%"></div>
-
-## Repository layout
-
-```
-sam2/         model code — modeling/spatio_temporal_transformer.py (STTB)
-              and modeling/memory_attention.py (AMG) are ours, plus training configs
-training/     training loop, VOS dataset/sampler, losses
-tools/        inference, multi-GPU inference, visualisation, FPS benchmark
-eval/         official metrics (mSTIoU, mTIoU, Rec, Succ)
-splits/       both official split protocols
-docs/         design notes, train/test guides, environment setup
+```shell
+# train VQ-SAM on VQS-4K
+python3 training/train.py \
+    -c configs/sam2.1_training/sam2.1_hiera_b+_DAM_AdaptiveGate_Jan28.yaml \
+    --use-cluster 0 --num-gpus 4
 ```
 
-<details><summary>A note on metrics</summary>
+Note that Hydra resolves `-c` inside the `sam2` package, so the path starts with `configs/`
+and not `sam2/configs/`. Data paths live in the config's `dataset:` block and default to
+`./data/VQS-4K`. Outputs are written to `sam2_logs/<experiment>/`. The configuration files for
+all experiments are placed in `sam2/configs/sam2.1_training`, and the fully resolved configs
+from the reported runs are in `configs_repro/`.
 
-The two split protocols (`*_t-IoU.txt` and `*_t-IoU_by_class.txt`) are **alternatives** that
-each cover all 4,111 sequences — not nested subsets — so always state which one you used.
+### Evaluation
 
-`Rec` is the percentage of ground-truth frames with mask IoU above 0.5, counted over **every**
-GT frame: a frame the method skipped is a miss, not an excluded sample. `Succ` is measured at
-IoU 0.2. Neither aggregates across thresholds. Run on the VQ-SAM predictions, this code
-reproduces all eight columns of the table above — see
-[`eval/METRICS.md`](eval/METRICS.md) for the full mapping from script keys to paper names.
+```shell
+# inference on the VQS-4K test set
+python3 tools/test_video_segmentation.py \
+    --sam2_cfg sam2/configs/sam2.1_training/sam2.1_hiera_b+_DAM_AdaptiveGate_Jan28.yaml \
+    --sam2_checkpoint checkpoints/vqsam_hiera_bplus.pt \
+    --base_video_dir ./data/VQS-4K/images \
+    --input_mask_dir ./data/VQS-4K/masks \
+    --video_list_file ./splits/test_t-IoU.txt \
+    --output_mask_dir ./outputs/predictions \
+    --num_frames_per_segment 8
 
-</details>
+# compute the official metrics
+bash eval/scripts/run_metrics.sh \
+    --gt-folder ./data/VQS-4K/masks \
+    --pred-folder ./outputs/predictions \
+    --video-list ./splits/test_t-IoU.txt \
+    --output results.json
+```
+
+The inference segment length must match the training clip length. `Rec` is the percentage of
+ground-truth frames whose mask IoU exceeds 0.5, counted over **every** GT frame, so a frame
+the method skipped is a miss rather than an excluded sample; `Succ` is measured at IoU 0.2.
+Neither aggregates across thresholds.
+See [`eval/METRICS.md`](eval/METRICS.md) for the full mapping from script keys to paper names.
+
+### Pretrained Model Weights
+
+| Model | Backbone | Resolution | Frames | url | mSTIoU / mTIoU / Succ |
+|:----:|:----:|:----:|:----:|:----:|:----:|
+| VQ-SAM | Hiera-B+ | 768 | 8 | [Hugging Face](https://huggingface.co/bf0820/VQ-SAM) | 26.0 / 29.6 / 42.1 |
+
+## Experiments
+
+🎏 VQ-SAM against representative methods from both neighbouring tasks on the **VQS-4K**
+test set. The best result in each column is in **bold**, with the gain over the strongest
+competitor shown in <sub>(parentheses)</sub>. The full comparison against all ten methods is
+reported in [our paper](https://arxiv.org/pdf/2603.08898).
+
+### Results on VQS-4K
+
+| Method | mSTIoU | mSTIoU<sub>50</sub> | mSTIoU<sub>75</sub> | mTIoU | mTIoU<sub>50</sub> | mTIoU<sub>75</sub> | Rec | Succ | FPS |
+|----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|:----:|
+| SAM 2 <sub>[ICLR'2025]</sub> | 12.9 | 10.6 | 5.2 | 13.0 | 8.3 | 4.6 | 26.7 | 26.3 | 22 |
+| SAM 3 <sub>[ICLR'2026]</sub> | 13.3 | 10.9 | 5.4 | 14.1 | 9.5 | 5.2 | 27.7 | 26.6 | 15 |
+| SAM2Long <sub>[ICCV'2025]</sub> | 18.6 | 16.5 | 8.2 | 24.4 | 20.6 | 11.2 | 38.6 | 32.5 | 19 |
+| REN <sub>[NeurIPS'2025]</sub> | 16.8 | 17.7 | 8.9 | 23.6 | 19.8 | 9.5 | 34.8 | 30.5 | 12 |
+| **VQ-SAM (ours)** | **26.0** <sub>(+7.4)</sub> | **23.8** <sub>(+6.1)</sub> | **12.7** <sub>(+3.8)</sub> | **29.6** <sub>(+5.2)</sub> | **26.8** <sub>(+6.2)</sub> | **14.4** <sub>(+3.2)</sub> | **43.6** <sub>(+5.0)</sub> | **42.1** <sub>(+9.6)</sub> | 29 |
+
+Running `eval/` on the released VQ-SAM predictions reproduces all eight accuracy columns of
+this table.
+
+## Acknowledgement
+
+VQ-SAM is built on [SAM 2](https://github.com/facebookresearch/sam2), whose code this
+repository extends, and our metrics follow the Ego4D VQ2D protocol. We are grateful to both.
+VQS-4K would not exist without the annotators and volunteers who inspected and refined every
+sequence.
 
 ## Citation
+
+⭐ If VQS-4K or VQ-SAM is useful in your research, please cite:
 
 ```bibtex
 @inproceedings{fan2026vqs,
@@ -177,6 +203,3 @@ reproduces all eight columns of the table above — see
   year      = {2026}
 }
 ```
-
-Built on [SAM 2](https://github.com/facebookresearch/sam2). Metrics follow the Ego4D VQ2D
-protocol. We thank the annotators and volunteers who inspected and refined VQS-4K.
