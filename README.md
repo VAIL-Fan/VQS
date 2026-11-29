@@ -12,7 +12,7 @@ introduces the task of **visual query segmentation (VQS)**, the large-scale benc
 
 [**Towards Visual Query Segmentation in the Wild**](https://arxiv.org/pdf/2603.08898)<br>
 Bing Fan\*, Minghao Li\*, Hanzhi Zhang\*, Shaohua Dong, Naga Prudhvi Mareedu,
-Xiaoqiong Liu, Weishi Shi, Yunhe Feng, Yan Huang, Heng Fan† (<sub>\*Equal contribution &nbsp; †Corresponding author</sub>)<br>
+Xiaoqiong Liu, Weishi Shi, Yunhe Feng, Yan Huang, Heng Fan† (\*Equal contribution &nbsp; †Corresponding author)<br>
 [[`arXiv`](https://arxiv.org/pdf/2603.08898)]
 
 ## Illustration of Task
