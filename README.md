@@ -10,7 +10,7 @@
 [**Towards Visual Query Segmentation in the Wild**](https://arxiv.org/pdf/2603.08898)<br>
 Bing Fan\*, Minghao Li\*, Hanzhi Zhang\*, Shaohua Dong, Naga Prudhvi Mareedu,
 Xiaoqiong Liu, Weishi Shi, Yunhe Feng, Yan Huang, Heng Fan† (\*Equal contribution &nbsp; †Corresponding author)<br>
-Advances in Neural Information Processing Systems (NeurIPS), 2026. <br>
+Advances in Neural Information Processing Systems (**NeurIPS**), 2026. <br>
 [[`arXiv`](https://arxiv.org/pdf/2603.08898)]
 
 ## Illustration of Task
