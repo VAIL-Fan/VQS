@@ -42,7 +42,7 @@ cues drawn from the video itself. The full design is described in
 [our paper](https://arxiv.org/pdf/2603.08898).
 
 <p align="center">
-  <img src="assets/amg.png" alt="AMG" width="550">
+  <img src="assets/amg.png" alt="AMG" width="500">
 </p>
 
 **Figure:** The adaptive memory generation (AMG) module, which weights the target and
