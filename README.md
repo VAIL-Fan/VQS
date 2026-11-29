@@ -8,7 +8,7 @@
 🔮 Welcome to the official dataset and code of our work.
 
 [**Towards Visual Query Segmentation in the Wild**](https://arxiv.org/pdf/2603.08898)<br>
-B. Fan\*, M. Li\*, H. Zhang\*, S. Dong, N. Mareedu, X. Liu, W. Shi, Y. Feng, Y. Huang, and H. Fan† (\*Equal contribution &nbsp; †Corresponding author)<br>
+B. Fan\*, M. Li\*, H. Zhang\*, S. Dong, N. Mareedu, X. Liu, W. Shi, Y. Feng, Y. Huang, and H. Fan† <br> (\*Equal contribution &nbsp; †Corresponding author)<br>
 Advances in Neural Information Processing Systems (**NeurIPS**), 2026. <br>
 [[`arXiv`](https://arxiv.org/pdf/2603.08898)]
 
