@@ -44,6 +44,7 @@ cues drawn from the video itself. The full design is described in
 <p align="center">
   <img src="assets/amg.png" alt="AMG" width="550">
 </p>
+
 **Figure:** The adaptive memory generation (AMG) module, which weights the target and
 distractor cues per frame instead of applying them uniformly across the video.
 
