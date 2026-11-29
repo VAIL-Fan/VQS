@@ -5,16 +5,16 @@
 
 # Towards Visual Query Segmentation in the Wild
 
-🔮 This repository contains the official dataset and code for our **NeurIPS 2026** paper
-[Towards Visual Query Segmentation in the Wild](https://arxiv.org/pdf/2603.08898), which
-introduces the task of **visual query segmentation (VQS)**, the large-scale benchmark
-**VQS-4K**, and a strong baseline **VQ-SAM**.
-
 [**Towards Visual Query Segmentation in the Wild**](https://arxiv.org/pdf/2603.08898)<br>
 Bing Fan\*, Minghao Li\*, Hanzhi Zhang\*, Shaohua Dong, Naga Prudhvi Mareedu,
 Xiaoqiong Liu, Weishi Shi, Yunhe Feng, Yan Huang, Heng Fan† (\*Equal contribution &nbsp; †Corresponding author)<br>
 Advances in Neural Information Processing Systems (NeurIPS), 2026. <br>
 [[`arXiv`](https://arxiv.org/pdf/2603.08898)]
+
+🔮 This repository contains the official dataset and code for our **NeurIPS 2026** paper
+[Towards Visual Query Segmentation in the Wild](https://arxiv.org/pdf/2603.08898), which
+introduces the task of **visual query segmentation (VQS)**, the large-scale benchmark
+**VQS-4K**, and a strong baseline **VQ-SAM**.
 
 ## Illustration of Task
 
