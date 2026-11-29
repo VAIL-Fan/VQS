@@ -17,7 +17,6 @@ Advances in Neural Information Processing Systems (**NeurIPS**), 2026. <br>
 💡 ***One image, one mask, every appearance.***
 <br>
 ![VQS](assets/teaser.png)
-
 **Figure:** Given an untrimmed video and a **visual query** — one image plus a mask of the
 target, taken from **outside** that video — VQS asks a model to segment the object in **every
 frame where it appears**, and nothing where it does not. Unlike video object segmentation, the
