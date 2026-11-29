@@ -43,7 +43,7 @@ spatio-temporal transformer block (STTB), mixing in target-specific and backgrou
 cues drawn from the video itself. The full design is described in
 [our paper](https://arxiv.org/pdf/2603.08898).
 
-<img src="assets/amg.png" alt="AMG" width="300">
+<img src="assets/amg.png" alt="AMG" width="650">
 
 **Figure:** The adaptive memory generation (AMG) module, which weights the target and
 distractor cues per frame instead of applying them uniformly across the video.
