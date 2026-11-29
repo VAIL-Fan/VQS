@@ -36,7 +36,6 @@ set of masks over all appearances rather than a single box on the last one.
 ## Framework
 
 ![VQ-SAM](assets/framework.png)
-
 **Figure:** Architecture of the proposed **VQ-SAM**. Built upon SAM 2, VQ-SAM keeps a query
 memory initialised from the visual query and evolves it over `K` stages through a
 spatio-temporal transformer block (STTB), mixing in target-specific and background-distractor
@@ -44,9 +43,8 @@ cues drawn from the video itself. The full design is described in
 [our paper](https://arxiv.org/pdf/2603.08898).
 
 <p align="center">
-  <img src="assets/amg.png" alt="AMG" width="600">
+  <img src="assets/amg.png" alt="AMG" width="550">
 </p>
-
 **Figure:** The adaptive memory generation (AMG) module, which weights the target and
 distractor cues per frame instead of applying them uniformly across the video.
 
